@@ -1,6 +1,7 @@
 package com.dev.Event_Platform.domain;
 
-import org.springframework.data.annotation.LastModifiedDate;
+
+import com.dev.Event_Platform.common.BaseEntity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -15,7 +16,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,7 +25,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.annotation.CreatedDate;
 
 @Entity
 @Table(name = "tickets")
@@ -34,7 +33,7 @@ import org.springframework.data.annotation.CreatedDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Ticket {
+public class Ticket extends BaseEntity{
 
   @Id
   @Column(name = "id", nullable = false, updatable = false)
@@ -61,32 +60,24 @@ public class Ticket {
   @Builder.Default
   private List<QrCode> qrCodes = new ArrayList<>();
 
-  @CreatedDate
-  @Column(name = "created_at", updatable = false, nullable = false)
-  private LocalDateTime createdAt;
-
-  @LastModifiedDate
-  @Column(name = "updated_at", nullable = false)
-  private LocalDateTime updatedAt;
-
   @Override
   public int hashCode() {
-    return Objects.hash(id, status, createdAt, updatedAt);
+    return Objects.hash(id, status);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj)
-        return true;
+      return true;
     if (obj == null)
-        return false;
+      return false;
     if (getClass() != obj.getClass())
-        return false;
+      return false;
     Ticket other = (Ticket) obj;
-    return Objects.equals(id, other.id) && status == other.status && Objects.equals(createdAt, other.createdAt)
-            && Objects.equals(updatedAt, other.updatedAt);
+    return Objects.equals(id, other.id) && status == other.status;
   }
 
+  
     
 
     

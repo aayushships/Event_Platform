@@ -1,13 +1,10 @@
 package com.dev.Event_Platform.domain;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -59,31 +56,24 @@ public class TicketType {
   @OneToMany(mappedBy = "ticketType", cascade = jakarta.persistence.CascadeType.ALL)
   private List<Ticket> tickets = new ArrayList<>();
 
-  @CreatedDate
-  @Column(name = "created_at", updatable = false, nullable = false)
-  private LocalDateTime createdAt;
-
-  @LastModifiedDate
-  @Column(name = "updated_at", nullable = false)
-  private LocalDateTime updatedAt;
+ 
 
   @Override
   public int hashCode() {
-    return Objects.hash(Id, name, price, description, totalAvailable, createdAt, updatedAt);
+    return Objects.hash(Id, name, price, description, totalAvailable);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj)
-        return true;
+      return true;
     if (obj == null)
-        return false;
+      return false;
     if (getClass() != obj.getClass())
-        return false;
+      return false;
     TicketType other = (TicketType) obj;
     return Objects.equals(Id, other.Id) && Objects.equals(name, other.name) && Objects.equals(price, other.price)
-            && Objects.equals(description, other.description) && Objects.equals(totalAvailable, other.totalAvailable)
-            && Objects.equals(createdAt, other.createdAt) && Objects.equals(updatedAt, other.updatedAt);
+        && Objects.equals(description, other.description) && Objects.equals(totalAvailable, other.totalAvailable);
   }
 
   

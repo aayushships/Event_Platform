@@ -1,14 +1,13 @@
 package com.dev.Event_Platform.domain;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import com.dev.Event_Platform.common.BaseEntity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -36,7 +35,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 @EntityListeners(AuditingEntityListener.class)
-public class User {
+public class User extends BaseEntity{
     
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -53,11 +52,13 @@ public class User {
     // TODO: Organized events
 
     @OneToMany(mappedBy = "organizer",cascade = CascadeType.ALL)
+    @Builder.Default
     private List<Event> organizedEvent = new ArrayList<>();
 
     // TODO: ATTENDING events
 
     @ManyToMany
+    @Builder.Default
     @JoinTable(
         name = "user_attending_events",
         joinColumns=@JoinColumn(name = "user_id"),
@@ -68,6 +69,7 @@ public class User {
     // TODO: staffing events
 
     @ManyToMany
+    @Builder.Default
     @JoinTable(
         name = "user_staffing_events",
         joinColumns = @JoinColumn(name = "user_id"),
@@ -75,22 +77,10 @@ public class User {
     )
     private List<Event> staffingEvents = new ArrayList<>();
 
-
-    @CreatedDate
-    @Column(name = "created_at",updatable = false,nullable = false)
-    private LocalDateTime createdAt;
-
-
-    @LastModifiedDate
-    @Column(name="updated_at",nullable = false)
-    private LocalDateTime updatedAt;
-
-
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, email, createdAt, updatedAt);
+        return Objects.hash(id, name, email);
     }
-
 
     @Override
     public boolean equals(Object obj) {
@@ -101,9 +91,12 @@ public class User {
         if (getClass() != obj.getClass())
             return false;
         User other = (User) obj;
-        return Objects.equals(id, other.id) && Objects.equals(name, other.name) && Objects.equals(email, other.email)
-                && Objects.equals(createdAt, other.createdAt) && Objects.equals(updatedAt, other.updatedAt);
+        return Objects.equals(id, other.id) && Objects.equals(name, other.name) && Objects.equals(email, other.email);
     }
+
+
+   
+
 
     
 
