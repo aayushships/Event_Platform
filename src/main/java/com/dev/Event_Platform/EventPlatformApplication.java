@@ -2,8 +2,10 @@ package com.dev.Event_Platform;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 @SpringBootApplication
+@EnableJpaAuditing
 public class EventPlatformApplication {
 
 	public static void main(String[] args) {
