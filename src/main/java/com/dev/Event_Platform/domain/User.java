@@ -3,6 +3,7 @@ package com.dev.Event_Platform.domain;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.data.annotation.CreatedDate;
@@ -83,6 +84,28 @@ public class User {
     @LastModifiedDate
     @Column(name="updated_at",nullable = false)
     private LocalDateTime updatedAt;
+
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, email, createdAt, updatedAt);
+    }
+
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null)
+            return false;
+        if (getClass() != obj.getClass())
+            return false;
+        User other = (User) obj;
+        return Objects.equals(id, other.id) && Objects.equals(name, other.name) && Objects.equals(email, other.email)
+                && Objects.equals(createdAt, other.createdAt) && Objects.equals(updatedAt, other.updatedAt);
+    }
+
+    
 
 }
 
