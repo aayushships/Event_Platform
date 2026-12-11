@@ -13,7 +13,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
 import java.util.Objects;
 // import java.util.Objects;
 import java.util.UUID;
@@ -22,8 +21,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
+
+
+import com.dev.Event_Platform.common.BaseEntity;
 
 @Entity
 @Table(name = "qr_codes")
@@ -32,7 +32,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class QrCode {
+public class QrCode extends BaseEntity{
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -50,32 +50,25 @@ public class QrCode {
   @JoinColumn(name = "ticket_id")
   private Ticket ticket;
 
-  @CreatedDate
-  @Column(name = "created_at", updatable = false, nullable = false)
-  private LocalDateTime createdAt;
-
-  @LastModifiedDate
-  @Column(name = "updated_at", nullable = false)
-  private LocalDateTime updatedAt;
-
   @Override
   public int hashCode() {
-    return Objects.hash(id, status, value, createdAt, updatedAt);
+    return Objects.hash(id, status, value);
   }
 
   @Override
   public boolean equals(Object obj) {
     if (this == obj)
-        return true;
+      return true;
     if (obj == null)
-        return false;
+      return false;
     if (getClass() != obj.getClass())
-        return false;
+      return false;
     QrCode other = (QrCode) obj;
-    return Objects.equals(id, other.id) && status == other.status && Objects.equals(value, other.value)
-            && Objects.equals(createdAt, other.createdAt) && Objects.equals(updatedAt, other.updatedAt);
+    return Objects.equals(id, other.id) && status == other.status && Objects.equals(value, other.value);
   }
 
+
+  
 
   
 }

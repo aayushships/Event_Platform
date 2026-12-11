@@ -6,8 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedBy;
+import com.dev.Event_Platform.common.BaseEntity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -36,7 +35,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Event {
+public class Event extends BaseEntity{
 
     @Id
     @Column(name="id",updatable = false)
@@ -81,26 +80,22 @@ public class Event {
     @Builder.Default
     private List<User> staff = new ArrayList<>();
 
-     @CreatedDate
-    @Column(name = "created_at",updatable = false,nullable = false)
-    private LocalDateTime createdAt;
-
-
-    @LastModifiedBy
-    @Column(name="updated_at",nullable = false)
-    private LocalDateTime updatedAt;
+    
 
     @Builder.Default
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TicketType> ticketTypes = new ArrayList<>();
 
 
-    //Equals and HashCode
-    
+     //Equals and HashCode
+
+
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, start, end, venue, salesStart, salesEnd, status, createdAt, updatedAt);
+        return Objects.hash(id, name, start, end, venue, salesStart, salesEnd, status);
     }
+
+
 
     @Override
     public boolean equals(Object obj) {
@@ -114,13 +109,8 @@ public class Event {
         return Objects.equals(id, other.id) && Objects.equals(name, other.name) && Objects.equals(start, other.start)
                 && Objects.equals(end, other.end) && Objects.equals(venue, other.venue)
                 && Objects.equals(salesStart, other.salesStart) && Objects.equals(salesEnd, other.salesEnd)
-                && status == other.status && Objects.equals(createdAt, other.createdAt)
-                && Objects.equals(updatedAt, other.updatedAt);
+                && status == other.status;
     }
 
-    
-
-
-    
 
 }
