@@ -1,7 +1,9 @@
+
 package com.dev.Event_Platform.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -16,22 +18,31 @@ import com.dev.Event_Platform.filters.UserProvisioningFilter;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http,
-        UserProvisioningFilter userProvisioningFilter) throws Exception{
+    public SecurityFilterChain filterChain(
+            HttpSecurity http,
+            UserProvisioningFilter userProvisioningFilter) throws Exception {
 
-           http
-                .authorizeHttpRequests(authorize ->authorize
-                    .anyRequest().authenticated())
-                .csrf(csrf->csrf.disable())
-                .sessionManagement(session->session
-                    .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .oauth2ResourceServer(oauth2->oauth2
-                    .jwt(Customizer.withDefaults()))
-                .addFilterAfter(userProvisioningFilter, BearerTokenAuthenticationFilter.class);
+        http
+            .authorizeHttpRequests(authorize -> authorize
 
-            return http.build();
-        
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/api/v1/published-events",
+                    "/api/v1/published-events/**"
+                ).permitAll()
 
+                .anyRequest().authenticated()
+            )
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .jwt(Customizer.withDefaults()))
+            .addFilterAfter(
+                userProvisioningFilter,
+                BearerTokenAuthenticationFilter.class
+            );
+
+        return http.build();
     }
-
 }

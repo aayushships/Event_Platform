@@ -9,7 +9,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.dev.Event_Platform.domain.User;
+import com.dev.Event_Platform.domain.entities.User;
 import com.dev.Event_Platform.repositories.UserRepository;
 
 import jakarta.servlet.FilterChain;

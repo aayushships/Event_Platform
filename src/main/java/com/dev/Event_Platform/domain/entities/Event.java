@@ -1,4 +1,4 @@
-package com.dev.Event_Platform.domain;
+package com.dev.Event_Platform.domain.entities;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

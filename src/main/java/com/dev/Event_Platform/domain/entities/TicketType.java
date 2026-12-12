@@ -1,4 +1,4 @@
-package com.dev.Event_Platform.domain;
+package com.dev.Event_Platform.domain.entities;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +56,6 @@ public class TicketType {
   @OneToMany(mappedBy = "ticketType", cascade = jakarta.persistence.CascadeType.ALL)
   private List<Ticket> tickets = new ArrayList<>();
 
- 
-
   @Override
   public int hashCode() {
     return Objects.hash(Id, name, price, description, totalAvailable);
@@ -76,6 +74,11 @@ public class TicketType {
         && Objects.equals(description, other.description) && Objects.equals(totalAvailable, other.totalAvailable);
   }
 
+ 
+
+  
+  }
+
   
     
-}
+
