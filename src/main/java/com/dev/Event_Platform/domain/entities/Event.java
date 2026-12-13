@@ -45,10 +45,10 @@ public class Event extends BaseEntity{
     @Column(name = "name",nullable = false)
     public String name;
 
-    @Column(name="start")
+    @Column(name="event_start")
     private LocalDateTime start;
 
-    @Column(name="end")
+    @Column(name="event_end")
     private LocalDateTime end;
 
 
