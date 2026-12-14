@@ -38,7 +38,6 @@ import lombok.NoArgsConstructor;
 public class User extends BaseEntity{
     
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id",updatable = false,nullable =false)
     private UUID id;
 

@@ -3,6 +3,8 @@ package com.dev.Event_Platform.services.impl;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.dev.Event_Platform.domain.CreateEventRequest;
@@ -39,6 +41,7 @@ public class EventServiceImpl implements EventService{
                 ticketTypeToCreate.setPrice(ticketType.getPrice());
                 ticketTypeToCreate.setDescription(ticketType.getDescription());
                 ticketTypeToCreate.setTotalAvailable(ticketType.getTotalAvailable());
+                ticketTypeToCreate.setEvent(eventToCreate);
                 return ticketTypeToCreate;
             }
         ).toList();
@@ -60,5 +63,13 @@ public class EventServiceImpl implements EventService{
 
         
     }
+
+    @Override
+    public Page<Event> listEventForOrganizer(UUID organizerId, Pageable pageable) {
+
+        return eventRepository.findByOrganizerId(organizerId, pageable);
+    }
+
+   
 
 }
