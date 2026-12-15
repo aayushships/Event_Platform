@@ -27,7 +27,7 @@ public class SecurityConfig {
 
                 .requestMatchers(
                     HttpMethod.GET,
-                    "/api/v1/published-events"
+                    "/api/v1/published-events/**"
                 ).permitAll()
 
                 .anyRequest().authenticated()
