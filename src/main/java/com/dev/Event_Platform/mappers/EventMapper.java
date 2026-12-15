@@ -14,6 +14,7 @@ import com.dev.Event_Platform.domain.dtos.GetEventDetailsResponseDto;
 import com.dev.Event_Platform.domain.dtos.GetEventDetailsTicketTypesResponseDto;
 import com.dev.Event_Platform.domain.dtos.ListEventResponseDto;
 import com.dev.Event_Platform.domain.dtos.ListEventTicketTypeResponseDto;
+import com.dev.Event_Platform.domain.dtos.ListPublishedEventResponseDto;
 import com.dev.Event_Platform.domain.dtos.UpdateEventRequestDto;
 import com.dev.Event_Platform.domain.dtos.UpdateEventResponseDto;
 import com.dev.Event_Platform.domain.dtos.UpdateTicketTypeRequestDto;
@@ -44,8 +45,6 @@ public interface EventMapper {
 
   UpdateEventResponseDto toUpdateEventResponseDto(Event event);
 
-
-
-    
+  ListPublishedEventResponseDto toListPublishedEventResponseDto(Event event);
 
 }

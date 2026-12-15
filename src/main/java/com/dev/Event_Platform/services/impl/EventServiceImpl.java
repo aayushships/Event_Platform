@@ -17,6 +17,7 @@ import com.dev.Event_Platform.domain.CreateEventRequest;
 import com.dev.Event_Platform.domain.UpdateEventRequest;
 import com.dev.Event_Platform.domain.UpdateTicketTypeRequest;
 import com.dev.Event_Platform.domain.entities.Event;
+import com.dev.Event_Platform.domain.entities.EventStatusEnum;
 import com.dev.Event_Platform.domain.entities.TicketType;
 import com.dev.Event_Platform.domain.entities.User;
 import com.dev.Event_Platform.exceptions.EventNotFoundException;
@@ -155,8 +156,20 @@ public class EventServiceImpl implements EventService{
             
     }
 
+    @Override
+    @Transactional
+    public void deleteEventForOrganizer(UUID organizerId, UUID id) {
+        getEventForOrganizer(organizerId, id).ifPresent(eventRepository::delete);
+    }
     
+    @Override
+    public Page<Event> listPublishedEvents(Pageable pageable) {
+        return eventRepository.findByStatus(EventStatusEnum.PUBLISHED, pageable);
+    }
 
-   
-
+    @Override
+    public Page<Event> searchPublishedEvents(String query, Pageable pageable) {
+        return null;
+    }
+       
 }

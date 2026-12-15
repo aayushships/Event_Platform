@@ -27,9 +27,10 @@ import com.dev.Event_Platform.services.EventService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
 
 
@@ -97,6 +98,16 @@ public class EventController {
             .map(eventMapper::toGetEventDetailsResponseDto)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.notFound().build());
+        }
+
+        @DeleteMapping(path = "/{eventId}")
+        public ResponseEntity<Void> deleteEvent(
+        @AuthenticationPrincipal Jwt jwt,
+        @PathVariable UUID eventId
+        ){
+            UUID userId = parserUserId(jwt);
+            eventService.deleteEventForOrganizer(userId, eventId);
+            return ResponseEntity.noContent().build();
         }
         
         
