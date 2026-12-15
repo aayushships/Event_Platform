@@ -14,9 +14,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dev.Event_Platform.domain.CreateEventRequest;
+import com.dev.Event_Platform.domain.UpdateEventRequest;
 import com.dev.Event_Platform.domain.dtos.CreateEventRequestDto;
 import com.dev.Event_Platform.domain.dtos.CreateEventResponseDto;
+import com.dev.Event_Platform.domain.dtos.GetEventDetailsResponseDto;
 import com.dev.Event_Platform.domain.dtos.ListEventResponseDto;
+import com.dev.Event_Platform.domain.dtos.UpdateEventRequestDto;
+import com.dev.Event_Platform.domain.dtos.UpdateEventResponseDto;
 import com.dev.Event_Platform.domain.entities.Event;
 import com.dev.Event_Platform.mappers.EventMapper;
 import com.dev.Event_Platform.services.EventService;
@@ -24,11 +28,14 @@ import com.dev.Event_Platform.services.EventService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PutMapping;
+
 
 
 @RestController
-@RequestMapping(params = "/api/v1/events")
+@RequestMapping("/api/v1/events")
 @RequiredArgsConstructor
 public class EventController {
     private final EventMapper eventMapper;
@@ -49,8 +56,22 @@ public class EventController {
              
         }
 
+        @PutMapping(path = "/{eventId}")
+         public ResponseEntity<UpdateEventResponseDto> UpdateEvent(
+        @AuthenticationPrincipal Jwt jwt,@PathVariable UUID eventId,
+        @Valid @RequestBody UpdateEventRequestDto updateEventRequestDto){
 
-        @GetMapping("path")
+            UpdateEventRequest updateEventRequest = eventMapper.fromDto(updateEventRequestDto);
+            UUID userId = UUID.fromString(jwt.getSubject());
+
+            Event updatedEvent = eventService.updateEventForOrganizer(userId,eventId,updateEventRequest);
+
+            UpdateEventResponseDto updateEventResponseDto = eventMapper.toUpdateEventResponseDto(updatedEvent);
+             return ResponseEntity.ok(updateEventResponseDto);
+        }
+
+
+        @GetMapping
         public ResponseEntity<Page<ListEventResponseDto>> listEvent(
             @AuthenticationPrincipal Jwt jwt,Pageable pageable
         ) {
@@ -64,6 +85,21 @@ public class EventController {
         private UUID parserUserId(Jwt jwt){
             return UUID.fromString(jwt.getSubject());
         }
+
+
+        @GetMapping(path="/{eventId}")
+        public ResponseEntity<GetEventDetailsResponseDto>getEvent(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID eventId
+        ) {
+            UUID userId = parserUserId(jwt);
+            return eventService.getEventForOrganizer(userId, eventId)
+            .map(eventMapper::toGetEventDetailsResponseDto)
+            .map(ResponseEntity::ok)
+            .orElse(ResponseEntity.notFound().build());
+        }
+        
+        
         
     
      

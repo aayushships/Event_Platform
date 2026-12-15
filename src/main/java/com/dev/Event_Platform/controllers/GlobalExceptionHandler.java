@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.dev.Event_Platform.domain.dtos.ErrorDto;
+import com.dev.Event_Platform.domain.entities.TicketType;
+import com.dev.Event_Platform.exceptions.EventNotFoundException;
+import com.dev.Event_Platform.exceptions.EventUpdateException;
+import com.dev.Event_Platform.exceptions.TicketTypeNotFoundException;
 import com.dev.Event_Platform.exceptions.UserNotFoundException;
 
 import jakarta.validation.ConstraintViolationException;
@@ -19,6 +23,33 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(EventUpdateException.class)
+    public ResponseEntity<ErrorDto> handleEventUpdateException(EventUpdateException ex){
+        log.error("EventUpdateException",ex);
+        ErrorDto errorDto =  new ErrorDto();
+        errorDto.setError("Unable to update event");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+
+    }
+
+    @ExceptionHandler(TicketTypeNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleTicketTypeNotFoundException(TicketTypeNotFoundException ex){
+        log.error("TicketTypeNotFoundException",ex);
+        ErrorDto errorDto =  new ErrorDto();
+        errorDto.setError("Ticket Not Found Exception");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+
+    }
+
+    @ExceptionHandler(EventNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleEventNotFoundException(EventNotFoundException ex){
+        log.error("EventNotFoundException",ex);
+        ErrorDto errorDto =  new ErrorDto();
+        errorDto.setError("Event Not Found Exception");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
+
+    }
 
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ErrorDto> handleUserNotFoundException(UserNotFoundException ex){
