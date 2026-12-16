@@ -24,7 +24,7 @@ import com.dev.Event_Platform.domain.dtos.UpdateEventResponseDto;
 import com.dev.Event_Platform.domain.entities.Event;
 import com.dev.Event_Platform.mappers.EventMapper;
 import com.dev.Event_Platform.services.EventService;
-
+import static com.dev.Event_Platform.util.JwtUtil.parserUserId;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -83,9 +83,7 @@ public class EventController {
             );
         }
 
-        private UUID parserUserId(Jwt jwt){
-            return UUID.fromString(jwt.getSubject());
-        }
+       
 
 
         @GetMapping(path="/{eventId}")

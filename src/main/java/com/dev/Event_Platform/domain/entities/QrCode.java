@@ -34,7 +34,6 @@ import com.dev.Event_Platform.common.BaseEntity;
 public class QrCode extends BaseEntity{
 
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   @Column(name = "id", nullable = false, updatable = false)
   private UUID id;
 

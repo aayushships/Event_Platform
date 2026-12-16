@@ -11,9 +11,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.dev.Event_Platform.domain.dtos.ErrorDto;
-import com.dev.Event_Platform.domain.entities.TicketType;
 import com.dev.Event_Platform.exceptions.EventNotFoundException;
 import com.dev.Event_Platform.exceptions.EventUpdateException;
+import com.dev.Event_Platform.exceptions.QrCodeGenerationException;
+import com.dev.Event_Platform.exceptions.QrCodeNotFoundException;
 import com.dev.Event_Platform.exceptions.TicketTypeNotFoundException;
 import com.dev.Event_Platform.exceptions.UserNotFoundException;
 
@@ -23,6 +24,23 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
+
+      @ExceptionHandler(QrCodeNotFoundException.class)
+  public ResponseEntity<ErrorDto> handleQrCodeNotFoundException(QrCodeNotFoundException ex) {
+    log.error("Caught QrCodeNotFoundException", ex);
+    ErrorDto errorDto = new ErrorDto();
+    errorDto.setError("Ticekts are Sold out for this ticket");
+    return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+  }
+
+     @ExceptionHandler(QrCodeGenerationException.class)
+  public ResponseEntity<ErrorDto> handleQrCodeGenerationException(QrCodeGenerationException ex) {
+    log.error("Caught QrCodeGenerationException", ex);
+    ErrorDto errorDto = new ErrorDto();
+    errorDto.setError("Unable to generate QR Code");
+    return new ResponseEntity<>(errorDto, HttpStatus.INTERNAL_SERVER_ERROR);
+  }
+
 
     @ExceptionHandler(EventUpdateException.class)
     public ResponseEntity<ErrorDto> handleEventUpdateException(EventUpdateException ex){
