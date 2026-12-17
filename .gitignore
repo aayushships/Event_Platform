@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+# IDEs & Tools
+.idea/
+.vscode/
+.junie/
+
+# Backend & Frontend builds
+backend/target/
+frontend/node_modules/
+frontend/dist/
