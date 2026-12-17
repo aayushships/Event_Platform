@@ -14,6 +14,7 @@ import com.dev.Event_Platform.domain.entities.QrCode;
 import com.dev.Event_Platform.domain.entities.QrCodeStatusEnum;
 import com.dev.Event_Platform.domain.entities.Ticket;
 import com.dev.Event_Platform.exceptions.QrCodeGenerationException;
+import com.dev.Event_Platform.exceptions.QrCodeNotFoundException;
 import com.dev.Event_Platform.repositories.QrCodeRepository;
 import com.dev.Event_Platform.services.QrCodeService;
 import com.google.zxing.BarcodeFormat;
@@ -23,10 +24,12 @@ import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class QrCodeServiceImpl implements QrCodeService{
 
     private final QRCodeWriter qrCodeWriter;
@@ -71,5 +74,18 @@ public class QrCodeServiceImpl implements QrCodeService{
     }
 
   }
+
+    @Override
+    public byte[] getQrCodeImageForUserAndTicekt(UUID userId, UUID ticketId) {
+     QrCode qrCode = qrCodeRepository.findByTicketIdAndTicketPurchaserId(ticketId,userId)
+     .orElseThrow(QrCodeNotFoundException::new);
+
+     try{
+      return Base64.getDecoder().decode(qrCode.getValue());
+     }catch(IllegalArgumentException ex){
+      log.error("Invalid base64 Qr code for ticket id : {}",ticketId,ex);
+      throw new QrCodeNotFoundException();
+     }
+    }
 
 }

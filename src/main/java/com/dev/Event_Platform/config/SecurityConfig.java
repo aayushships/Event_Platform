@@ -4,7 +4,6 @@ package com.dev.Event_Platform.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -20,7 +19,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(
             HttpSecurity http,
-            UserProvisioningFilter userProvisioningFilter) throws Exception {
+            UserProvisioningFilter userProvisioningFilter,
+            JwtAuthenticationConverter jwtAuthenticationConverter) throws Exception {
 
         http
             .authorizeHttpRequests(authorize -> authorize
@@ -29,6 +29,8 @@ public class SecurityConfig {
                     HttpMethod.GET,
                     "/api/v1/published-events/**"
                 ).permitAll()
+                .requestMatchers("/api/v1/events").hasRole("ORGANIZER")
+                .requestMatchers("/api/v1/ticket-validations").hasRole("STAFF")
 
                 .anyRequest().authenticated()
             )
@@ -36,7 +38,9 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .oauth2ResourceServer(oauth2 -> oauth2
-                .jwt(Customizer.withDefaults()))
+                .jwt(jwt->
+                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)
+                ))
             .addFilterAfter(
                 userProvisioningFilter,
                 BearerTokenAuthenticationFilter.class
