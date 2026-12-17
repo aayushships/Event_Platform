@@ -1,4 +1,20 @@
 services:
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: event-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP port for Spring Boot
+      - "15672:15672" # Management UI: http://localhost:15672 (guest / guest)
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit
+    container_name: event-mailpit
+    ports:
+      - "1025:1025"   # SMTP port for Spring Boot
+      - "8025:8025"   # Web Inbox UI: http://localhost:8025
+    restart: unless-stopped
   # Our PostgreSQL database
   db:
     # Using the latest PostgreSQL image

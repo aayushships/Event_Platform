@@ -2,8 +2,11 @@ package com.dev.Event_Platform.services.impl;
 
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import com.dev.Event_Platform.domain.dtos.TicketPurchasedEvent;
+import com.dev.Event_Platform.domain.entities.Event;
 import com.dev.Event_Platform.domain.entities.Ticket;
 import com.dev.Event_Platform.domain.entities.TicketStatusEnum;
 import com.dev.Event_Platform.domain.entities.TicketType;
@@ -27,6 +30,7 @@ public class TicketTypeServiceImpl implements TicketTypeService{
     private final TicketTypeRepository ticketTypeRepository;
     private final TicketRepository ticketRepository;
     private final QrCodeServiceImpl qrCodeService;
+    private final ApplicationEventPublisher eventPublisher;
 
 
 
@@ -59,8 +63,20 @@ public class TicketTypeServiceImpl implements TicketTypeService{
 
     Ticket savedTicket = ticketRepository.save(ticket);
     qrCodeService.generatedQrCode(savedTicket);
+    savedTicket= ticketRepository.save(savedTicket);
 
-    return ticketRepository.save(savedTicket);
+    Event event = ticketType.getEvent();
+    TicketPurchasedEvent eventPayload = new TicketPurchasedEvent(
+    savedTicket.getId(),
+    user.getEmail(),
+    user.getName(),
+    event.getName(),
+    event.getVenue()
+);
+
+eventPublisher.publishEvent(eventPayload);
+
+return savedTicket;
     }
 
 }

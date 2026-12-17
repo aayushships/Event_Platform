@@ -108,7 +108,15 @@
 			<artifactId>javase</artifactId>
 			<version>3.5.1</version>
 		</dependency>
-		</dependencies>
+		<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-rabbitmq</artifactId>
+</dependency>
+		<dependency>
+    		<groupId>org.springframework.boot</groupId>
+    		<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+	</dependencies>
 
 	<build>
 		<plugins>
