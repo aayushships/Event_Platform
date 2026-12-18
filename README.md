@@ -69,7 +69,6 @@ Event_Platform/
 │   ├── src/
 │   ├── package.json
 │   └── vite.config.ts
-├── postman/              # Postman collection for API testing
 ├── docker-compose.yml    # Local services (DB, RabbitMQ, Mailpit, Keycloak)
 └── README.md
 ```
