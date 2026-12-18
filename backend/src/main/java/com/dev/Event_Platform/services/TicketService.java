@@ -9,7 +9,7 @@ import org.springframework.data.domain.Page;
 
 import com.dev.Event_Platform.domain.entities.Ticket;
 
-public interface TicektService {
+public interface TicketService {
 
     Page<Ticket> listTicketsForUser(UUID userId,Pageable pageable);
     Optional<Ticket> getTicketForUser(UUID userId, UUID ticketId);

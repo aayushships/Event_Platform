@@ -19,7 +19,7 @@ import com.dev.Event_Platform.domain.dtos.GetTicketResponseDto;
 import com.dev.Event_Platform.domain.dtos.ListTicketResponseDto;
 import com.dev.Event_Platform.mappers.TicketMapper;
 import com.dev.Event_Platform.services.QrCodeService;
-import com.dev.Event_Platform.services.TicektService;
+import com.dev.Event_Platform.services.TicketService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +28,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TicketController {
     
-  private final TicektService ticketService;
+  private final TicketService ticketService;
   private final TicketMapper ticketMapper;
   private final QrCodeService qrCodeService;
 

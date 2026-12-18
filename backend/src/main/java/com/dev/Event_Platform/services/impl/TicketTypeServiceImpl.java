@@ -13,6 +13,7 @@ import com.dev.Event_Platform.domain.entities.TicketType;
 import com.dev.Event_Platform.domain.entities.User;
 import com.dev.Event_Platform.exceptions.TicketSoldOutException;
 import com.dev.Event_Platform.exceptions.TicketTypeNotFoundException;
+import com.dev.Event_Platform.exceptions.UserNotFoundException;
 import com.dev.Event_Platform.repositories.TicketRepository;
 import com.dev.Event_Platform.repositories.TicketTypeRepository;
 import com.dev.Event_Platform.repositories.UserRepository;
@@ -38,7 +39,7 @@ public class TicketTypeServiceImpl implements TicketTypeService{
     @Transactional
     @Override
     public Ticket purchaseTicket(UUID userId,UUID ticketTypeId){
-        User user = userRepository.findById(userId).orElseThrow(()->new TicketTypeNotFoundException(
+        User user = userRepository.findById(userId).orElseThrow(()->new UserNotFoundException(
             String.format("User with ID %s was not found",userId)
         ));
 
@@ -78,5 +79,6 @@ eventPublisher.publishEvent(eventPayload);
 
 return savedTicket;
     }
+    
 
 }
