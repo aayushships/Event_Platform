@@ -39,250 +39,236 @@ import com.dev.Event_Platform.services.impl.TicketTypeServiceImpl;
 
 @ExtendWith(MockitoExtension.class)
 public class TicketTypeServiceImplTest {
-    @Mock
-    private UserRepository userRepository;
+        @Mock
+        private UserRepository userRepository;
 
-    @Mock
-    private TicketTypeRepository ticketTypeRepository;
-
-    @Mock
-    private TicketRepository ticketRepository;
+        @Mock
+        private TicketTypeRepository ticketTypeRepository;
+
+        @Mock
+        private TicketRepository ticketRepository;
 
-    @Mock
-    private QrCodeServiceImpl qrCodeService;
-
-    @Mock
-    private ApplicationEventPublisher eventPublisher;
+        @Mock
+        private QrCodeServiceImpl qrCodeService;
 
-    @InjectMocks
-    private TicketTypeServiceImpl ticketTypeService;
+        @Mock
+        private ApplicationEventPublisher eventPublisher;
 
-    @Test
-void purchaseTicket_HappyPath_SavesPurchasedTicketGeneratesQrAndPublishesEvent() {
-    // Arrange
-    UUID userId = UUID.randomUUID();
-    UUID ticketTypeId = UUID.randomUUID();
-    UUID savedTicketId = UUID.randomUUID();
+        @InjectMocks
+        private TicketTypeServiceImpl ticketTypeService;
+
+        @Test
+        void purchaseTicket_HappyPath_SavesPurchasedTicketGeneratesQrAndPublishesEvent() {
+                // Arrange
+                UUID userId = UUID.randomUUID();
+                UUID ticketTypeId = UUID.randomUUID();
+                UUID savedTicketId = UUID.randomUUID();
 
-    User user = new User();
-    user.setName("Aarav");
-    user.setEmail("aarav@example.com");
+                User user = new User();
+                user.setName("Aarav");
+                user.setEmail("aarav@example.com");
 
-    Event event = new Event();
-    event.setName("Spring Conf");
-    event.setVenue("Pune Hall");
+                Event event = new Event();
+                event.setName("Spring Conf");
+                event.setVenue("Pune Hall");
+
+                TicketType ticketType = new TicketType();
+                ticketType.setId(ticketTypeId);
+                ticketType.setTotalAvailable(10);
+                ticketType.setEvent(event);
+
+                Ticket savedTicket = new Ticket();
+                savedTicket.setId(savedTicketId);
+                savedTicket.setStatus(TicketStatusEnum.PURCHASED);
+
+                when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+                when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.of(ticketType));
+                when(ticketRepository.countByTicketTypeId(ticketTypeId)).thenReturn(5);
+                when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
+
+                // Act
+                Ticket result = ticketTypeService.purchaseTicket(userId, ticketTypeId);
+
+                // Assert return value
+                assertSame(savedTicket, result);
+
+                // Assert order and captured arguments
+                ArgumentCaptor<Ticket> ticketCaptor = ArgumentCaptor.forClass(Ticket.class);
+
+                ArgumentCaptor<TicketPurchasedEvent> eventCaptor = ArgumentCaptor.forClass(TicketPurchasedEvent.class);
+
+                InOrder inOrder = inOrder(ticketRepository, qrCodeService, eventPublisher);
+
+                // 1. First save creates the ticket with PURCHASED status and links
+                inOrder.verify(ticketRepository).save(ticketCaptor.capture());
+                Ticket initialTicket = ticketCaptor.getValue();
+                assertEquals(TicketStatusEnum.PURCHASED, initialTicket.getStatus());
+                assertSame(ticketType, initialTicket.getTicketType());
+                assertSame(user, initialTicket.getPurchaser());
+
+                // 2. QR code is generated for the saved ticket
+                inOrder.verify(qrCodeService).generatedQrCode(savedTicket);
+
+                // 3. Updated ticket is saved a second time
+                inOrder.verify(ticketRepository).save(savedTicket);
 
-    TicketType ticketType = new TicketType();
-    ticketType.setId(ticketTypeId);
-    ticketType.setTotalAvailable(10);
-    ticketType.setEvent(event);
-
-    Ticket savedTicket = new Ticket();
-    savedTicket.setId(savedTicketId);
-    savedTicket.setStatus(TicketStatusEnum.PURCHASED);
-
-    when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-    when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.of(ticketType));
-    when(ticketRepository.countByTicketTypeId(ticketTypeId)).thenReturn(5);
-    when(ticketRepository.save(any(Ticket.class))).thenReturn(savedTicket);
-
-    // Act
-    Ticket result = ticketTypeService.purchaseTicket(userId, ticketTypeId);
-
-    // Assert return value
-    assertSame(savedTicket, result);
-
-    // Assert order and captured arguments
-    ArgumentCaptor<Ticket> ticketCaptor = ArgumentCaptor.forClass(Ticket.class);
-
-    ArgumentCaptor<TicketPurchasedEvent> eventCaptor =
-            ArgumentCaptor.forClass(TicketPurchasedEvent.class);
+                // 4. Event payload is published with all fields intact
+                inOrder.verify(eventPublisher)
+                                .publishEvent(eventCaptor.capture());
 
-    InOrder inOrder = inOrder(ticketRepository, qrCodeService, eventPublisher);
+                TicketPurchasedEvent publishedEvent = eventCaptor.getValue();
+                assertEquals(savedTicketId, publishedEvent.ticketId());
+                assertEquals("aarav@example.com", publishedEvent.userEmail());
+                assertEquals("Aarav", publishedEvent.userName());
+                assertEquals("Spring Conf", publishedEvent.eventName());
+                assertEquals("Pune Hall", publishedEvent.eventVenue());
+        }
 
-    // 1. First save creates the ticket with PURCHASED status and links
-    inOrder.verify(ticketRepository).save(ticketCaptor.capture());
-    Ticket initialTicket = ticketCaptor.getValue();
-    assertEquals(TicketStatusEnum.PURCHASED, initialTicket.getStatus());
-    assertSame(ticketType, initialTicket.getTicketType());
-    assertSame(user, initialTicket.getPurchaser());
+        @Test
+        void purchaseTicket_WhenSoldOut_ThrowsExceptionAndSavesNothing() {
+                // Arrange
+                UUID userId = UUID.randomUUID();
+                UUID ticketTypeId = UUID.randomUUID();
 
-    // 2. QR code is generated for the saved ticket
-    inOrder.verify(qrCodeService).generatedQrCode(savedTicket);
+                User user = new User();
 
-    // 3. Updated ticket is saved a second time
-    inOrder.verify(ticketRepository).save(savedTicket);
+                TicketType ticketType = new TicketType();
+                ticketType.setId(ticketTypeId);
+                ticketType.setTotalAvailable(10);
 
-    // 4. Event payload is published with all fields intact
-    inOrder.verify(eventPublisher)
-           .publishEvent(eventCaptor.capture());
+                when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+                when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.of(ticketType));
+                when(ticketRepository.countByTicketTypeId(ticketTypeId)).thenReturn(10); // 10 + 1 > 10
 
-    TicketPurchasedEvent publishedEvent = eventCaptor.getValue();
-    assertEquals(savedTicketId, publishedEvent.ticketId());
-    assertEquals("aarav@example.com", publishedEvent.userEmail());
-    assertEquals("Aarav", publishedEvent.userName());
-    assertEquals("Spring Conf", publishedEvent.eventName());
-    assertEquals("Pune Hall", publishedEvent.eventVenue());
-}
+                // Act & Assert
+                assertThrows(
+                                TicketSoldOutException.class,
+                                () -> ticketTypeService.purchaseTicket(userId, ticketTypeId));
 
-@Test
-void purchaseTicket_WhenSoldOut_ThrowsExceptionAndSavesNothing() {
-    // Arrange
-    UUID userId = UUID.randomUUID();
-    UUID ticketTypeId = UUID.randomUUID();
+                verify(ticketRepository, never()).save(any(Ticket.class));
+                verifyNoInteractions(qrCodeService);
+                verifyNoInteractions(eventPublisher);
+        }
 
-    User user = new User();
+        @Test
+        void purchaseTicket_WhenOneTicketAvailable() {
 
-    TicketType ticketType = new TicketType();
-    ticketType.setId(ticketTypeId);
-    ticketType.setTotalAvailable(10);
+                // Arrange
+                UUID userId = UUID.randomUUID();
+                UUID ticketTypeId = UUID.randomUUID();
+                UUID ticketId = UUID.randomUUID();
 
-    when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-    when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.of(ticketType));
-    when(ticketRepository.countByTicketTypeId(ticketTypeId)).thenReturn(10); // 10 + 1 > 10
+                User user = new User();
+                user.setName("Aarav");
+                user.setEmail("aarav@example.com");
 
-    // Act & Assert
-    assertThrows(
-            TicketSoldOutException.class,
-            () -> ticketTypeService.purchaseTicket(userId, ticketTypeId)
-    );
+                Event event = new Event();
+                event.setName("Spring Conference");
+                event.setVenue("Pune");
 
-    verify(ticketRepository, never()).save(any(Ticket.class));
-    verifyNoInteractions(qrCodeService);
-    verifyNoInteractions(eventPublisher);
-}
+                TicketType ticketType = new TicketType();
+                ticketType.setId(ticketTypeId);
+                ticketType.setTotalAvailable(10);
+                ticketType.setEvent(event);
+                Ticket savedTicket = new Ticket();
+                savedTicket.setId(ticketId);
 
+                when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+                when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.of(ticketType));
+                when(ticketRepository.countByTicketTypeId(ticketTypeId)).thenReturn(9);
+                when(ticketRepository.save(any(Ticket.class)))
+                                .thenReturn(savedTicket);
 
-@Test
- void purchaseTicket_WhenOneTicketAvailable(){
+                Ticket result = ticketTypeService.purchaseTicket(userId, ticketTypeId);
+                assertSame(savedTicket, result);
+                ArgumentCaptor<TicketPurchasedEvent> eventCaptor = ArgumentCaptor.forClass(TicketPurchasedEvent.class);
+                InOrder inOrder = inOrder(ticketRepository, qrCodeService, eventPublisher);
 
-    // Arrange
-    UUID userId = UUID.randomUUID();
-    UUID ticketTypeId = UUID.randomUUID();
-        UUID ticketId = UUID.randomUUID();
+                inOrder.verify(ticketRepository).save(any(Ticket.class));
+                inOrder.verify(qrCodeService).generatedQrCode(savedTicket);
+                inOrder.verify(ticketRepository).save(any(Ticket.class));
 
-    User user = new User();
-    user.setName("Aarav");
-    user.setEmail("aarav@example.com");
+                inOrder.verify(eventPublisher).publishEvent(eventCaptor.capture());
 
-    Event event = new Event();
-    event.setName("Spring Conference");
-    event.setVenue("Pune");
+                TicketPurchasedEvent actualEvent = eventCaptor.getValue();
 
+                assertEquals(ticketId, actualEvent.ticketId());
+                assertEquals("aarav@example.com", actualEvent.userEmail());
+                assertEquals("Aarav", actualEvent.userName());
+                assertEquals("Spring Conference", actualEvent.eventName());
+                assertEquals("Pune", actualEvent.eventVenue());
 
-    TicketType ticketType = new TicketType();
-    ticketType.setId(ticketTypeId);
-    ticketType.setTotalAvailable(10);
-    ticketType.setEvent(event);
-    Ticket savedTicket = new Ticket();
-    savedTicket.setId(ticketId);
+        }
 
-    when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-    when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.of(ticketType));
-    when(ticketRepository.countByTicketTypeId(ticketTypeId)).thenReturn(9);
-    when(ticketRepository.save(any(Ticket.class)))
-            .thenReturn(savedTicket);
+        @Test
+        void checkUserNotFoundException() {
 
-    Ticket result = ticketTypeService.purchaseTicket(userId, ticketTypeId);
-    assertSame(savedTicket, result);
-    ArgumentCaptor<TicketPurchasedEvent> eventCaptor =
-        ArgumentCaptor.forClass(TicketPurchasedEvent.class);
-   InOrder inOrder = inOrder(ticketRepository, qrCodeService,eventPublisher);
+                UUID userId = UUID.randomUUID();
+                UUID ticketTypeId = UUID.randomUUID();
+                when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-inOrder.verify(ticketRepository).save(any(Ticket.class));
-inOrder.verify(qrCodeService).generatedQrCode(savedTicket);
-inOrder.verify(ticketRepository).save(any(Ticket.class));
+                assertThrows(UserNotFoundException.class,
+                                () -> ticketTypeService.purchaseTicket(userId, ticketTypeId));
 
-inOrder.verify(eventPublisher).publishEvent(eventCaptor.capture());
+                verify(userRepository).findById(userId);
 
-TicketPurchasedEvent actualEvent = eventCaptor.getValue();
+                verifyNoInteractions(ticketTypeRepository);
+                verifyNoInteractions(ticketRepository);
+                verifyNoInteractions(qrCodeService);
+                verifyNoInteractions(eventPublisher);
 
-assertEquals(ticketId, actualEvent.ticketId());
-assertEquals("aarav@example.com", actualEvent.userEmail());
-assertEquals("Aarav", actualEvent.userName());
-assertEquals("Spring Conference", actualEvent.eventName());
-assertEquals("Pune", actualEvent.eventVenue());
+        }
 
- }
+        @Test
+        void checkTicketNotFoundException() {
 
+                UUID userId = UUID.randomUUID();
+                UUID ticketTypeId = UUID.randomUUID();
+                // User exists
+                when(userRepository.findById(userId))
+                                .thenReturn(Optional.of(new User()));
 
-@Test
- void checkUserNotFoundException(){
+                when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.empty());
 
-    UUID userId = UUID.randomUUID();
-    UUID ticketTypeId = UUID.randomUUID();
-    when(userRepository.findById(userId)).thenReturn(Optional.empty());
+                assertThrows(TicketTypeNotFoundException.class,
+                                () -> ticketTypeService.purchaseTicket(userId, ticketTypeId));
 
-    assertThrows(UserNotFoundException.class, 
-        ()->ticketTypeService.purchaseTicket( userId, ticketTypeId));
+                verify(userRepository).findById(userId);
+                verify(ticketTypeRepository).findByIdWithLock(ticketTypeId);
 
-    verify(userRepository).findById(userId);
+                verifyNoInteractions(ticketRepository);
+                verifyNoInteractions(qrCodeService);
+                verifyNoInteractions(eventPublisher);
 
-    verifyNoInteractions(ticketTypeRepository);
-    verifyNoInteractions(ticketRepository);
-    verifyNoInteractions(qrCodeService);
-    verifyNoInteractions(eventPublisher);
+        }
 
- }
+        @Test
+        void purchaseTicket_WhenSoldOut_DoesNotPublishEvent() {
 
- @Test
- void checkTicketNotFoundException(){
+                UUID userId = UUID.randomUUID();
+                UUID ticketTypeId = UUID.randomUUID();
 
-    UUID userId = UUID.randomUUID();
-    UUID ticketTypeId = UUID.randomUUID();
-    // User exists
-    when(userRepository.findById(userId))
-            .thenReturn(Optional.of(new User()));
+                User user = new User();
 
-    when(ticketTypeRepository.findByIdWithLock(ticketTypeId)).thenReturn(Optional.empty());
+                TicketType ticketType = new TicketType();
+                ticketType.setId(ticketTypeId);
+                ticketType.setTotalAvailable(10);
 
-    
+                when(userRepository.findById(userId))
+                                .thenReturn(Optional.of(user));
 
-    assertThrows(TicketTypeNotFoundException.class, 
-        ()->ticketTypeService.purchaseTicket( userId, ticketTypeId));
+                when(ticketTypeRepository.findByIdWithLock(ticketTypeId))
+                                .thenReturn(Optional.of(ticketType));
 
+                when(ticketRepository.countByTicketTypeId(ticketTypeId))
+                                .thenReturn(10);
 
-    verify(userRepository).findById(userId);
-    verify(ticketTypeRepository).findByIdWithLock(ticketTypeId);
+                assertThrows(
+                                TicketSoldOutException.class,
+                                () -> ticketTypeService.purchaseTicket(userId, ticketTypeId));
 
-    verifyNoInteractions(ticketRepository);
-    verifyNoInteractions(qrCodeService);
-    verifyNoInteractions(eventPublisher);
-
- }
-
- @Test
-void purchaseTicket_WhenSoldOut_DoesNotPublishEvent() {
-
-    UUID userId = UUID.randomUUID();
-    UUID ticketTypeId = UUID.randomUUID();
-
-    User user = new User();
-
-    TicketType ticketType = new TicketType();
-    ticketType.setId(ticketTypeId);
-    ticketType.setTotalAvailable(10);
-
-    when(userRepository.findById(userId))
-            .thenReturn(Optional.of(user));
-
-    when(ticketTypeRepository.findByIdWithLock(ticketTypeId))
-            .thenReturn(Optional.of(ticketType));
-
-    when(ticketRepository.countByTicketTypeId(ticketTypeId))
-            .thenReturn(10);
-
-    assertThrows(
-            TicketSoldOutException.class,
-            () -> ticketTypeService.purchaseTicket(userId, ticketTypeId)
-    );
-
-    verify(eventPublisher, never())
-            .publishEvent(any(TicketPurchasedEvent.class));
-}
-
-
-
-
+                verify(eventPublisher, never())
+                                .publishEvent(any(TicketPurchasedEvent.class));
+        }
 
 }

@@ -26,17 +26,16 @@ import com.dev.Event_Platform.domain.entities.TicketValidation;
 import com.dev.Event_Platform.domain.entities.TicketValidationMethod;
 import com.dev.Event_Platform.domain.entities.TicketValidationStatusEnum;
 import com.dev.Event_Platform.exceptions.QrCodeNotFoundException;
-import com.dev.Event_Platform.exceptions.TicketTypeNotFoundException;
+import com.dev.Event_Platform.exceptions.TicketNotFoundException;
 import com.dev.Event_Platform.repositories.QrCodeRepository;
 import com.dev.Event_Platform.repositories.TicketRepository;
 import com.dev.Event_Platform.repositories.TicketValidationRepository;
 import com.dev.Event_Platform.services.impl.TicketValidationServiceImpl;
 
-
 @ExtendWith(MockitoExtension.class)
 public class TicketValidationServiceImplTest {
 
- @Mock
+    @Mock
     private QrCodeRepository qrCodeRepository;
 
     @Mock
@@ -48,7 +47,7 @@ public class TicketValidationServiceImplTest {
     @InjectMocks
     private TicketValidationServiceImpl ticketValidationService;
 
-@Test
+    @Test
     void validateTicket_WhenScannedFirstTime_ReturnsValid() {
 
         // Arrange
@@ -69,8 +68,7 @@ public class TicketValidationServiceImplTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         // Act
-        TicketValidation result =
-                ticketValidationService.validateTicketByQrCode(qrCodeId);
+        TicketValidation result = ticketValidationService.validateTicketByQrCode(qrCodeId);
 
         // Assert
         assertEquals(TicketValidationStatusEnum.VALID, result.getStatus());
@@ -89,170 +87,140 @@ public class TicketValidationServiceImplTest {
     }
 
     @Test
-void validateTicket_WhenScannedAgain_ReturnsInvalid() {
+    void validateTicket_WhenScannedAgain_ReturnsInvalid() {
 
-    // Arrange
-    UUID qrCodeId = UUID.randomUUID();
+        // Arrange
+        UUID qrCodeId = UUID.randomUUID();
 
-    Ticket ticket = new Ticket();
+        Ticket ticket = new Ticket();
 
-    TicketValidation previousValidation = new TicketValidation();
-    previousValidation.setStatus(TicketValidationStatusEnum.VALID);
+        TicketValidation previousValidation = new TicketValidation();
+        previousValidation.setStatus(TicketValidationStatusEnum.VALID);
 
-    ticket.setValidations(new ArrayList<>(List.of(previousValidation)));
+        ticket.setValidations(new ArrayList<>(List.of(previousValidation)));
 
-    QrCode qrCode = new QrCode();
-    qrCode.setTicket(ticket);
+        QrCode qrCode = new QrCode();
+        qrCode.setTicket(ticket);
 
-    when(qrCodeRepository.findByIdAndStatus(
-            qrCodeId, QrCodeStatusEnum.ACTIVE))
-            .thenReturn(Optional.of(qrCode));
+        when(qrCodeRepository.findByIdAndStatus(
+                qrCodeId, QrCodeStatusEnum.ACTIVE))
+                .thenReturn(Optional.of(qrCode));
 
-    when(ticketValidationRepository.save(any(TicketValidation.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(ticketValidationRepository.save(any(TicketValidation.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-    // Act
-    TicketValidation result =
-            ticketValidationService.validateTicketByQrCode(qrCodeId);
+        // Act
+        TicketValidation result = ticketValidationService.validateTicketByQrCode(qrCodeId);
 
-    // Assert
-    assertEquals(TicketValidationStatusEnum.INVALID, result.getStatus());
+        // Assert
+        assertEquals(TicketValidationStatusEnum.INVALID, result.getStatus());
 
-    assertEquals(TicketValidationMethod.QR_SCAN,
-            result.getValidationMethod());
+        assertEquals(TicketValidationMethod.QR_SCAN,
+                result.getValidationMethod());
 
-    verify(ticketValidationRepository).save(any(TicketValidation.class));
-}
-@Test
-void validateTicket_WhenQrCodeNotFound_ThrowsException() {
+        verify(ticketValidationRepository).save(any(TicketValidation.class));
+    }
 
-    // Arrange
-    UUID qrCodeId = UUID.randomUUID();
+    @Test
+    void validateTicket_WhenQrCodeInactive_ThrowsException() {
 
-    when(qrCodeRepository.findByIdAndStatus(
-            qrCodeId, QrCodeStatusEnum.ACTIVE))
-            .thenReturn(Optional.empty());
+        // Arrange
+        UUID qrCodeId = UUID.randomUUID();
 
-    // Act & Assert
-    assertThrows(
-            QrCodeNotFoundException.class,
-            () -> ticketValidationService.validateTicketByQrCode(qrCodeId)
-    );
+        when(qrCodeRepository.findByIdAndStatus(
+                qrCodeId, QrCodeStatusEnum.ACTIVE))
+                .thenReturn(Optional.empty());
 
-    // Verify
-    verify(qrCodeRepository).findByIdAndStatus(
-            qrCodeId, QrCodeStatusEnum.ACTIVE);
+        // Act & Assert
+        assertThrows(
+                QrCodeNotFoundException.class,
+                () -> ticketValidationService.validateTicketByQrCode(qrCodeId));
 
-    verifyNoInteractions(ticketValidationRepository);
-    verifyNoInteractions(ticketRepository);
-}
+        // Verify
+        verify(qrCodeRepository).findByIdAndStatus(
+                qrCodeId, QrCodeStatusEnum.ACTIVE);
 
-@Test
-void validateTicket_WhenQrCodeInactive_ThrowsException() {
+        verifyNoInteractions(ticketValidationRepository);
+        verifyNoInteractions(ticketRepository);
+    }
 
-    // Arrange
-    UUID qrCodeId = UUID.randomUUID();
+    @Test
+    void validateTicketByQrCode_RecordsQrScanMethod() {
 
-    when(qrCodeRepository.findByIdAndStatus(
-            qrCodeId, QrCodeStatusEnum.ACTIVE))
-            .thenReturn(Optional.empty());
+        // Arrange
+        UUID qrCodeId = UUID.randomUUID();
 
-    // Act & Assert
-    assertThrows(
-            QrCodeNotFoundException.class,
-            () -> ticketValidationService.validateTicketByQrCode(qrCodeId)
-    );
+        Ticket ticket = new Ticket();
+        ticket.setValidations(new ArrayList<>());
 
-    // Verify
-    verify(qrCodeRepository).findByIdAndStatus(
-            qrCodeId, QrCodeStatusEnum.ACTIVE);
+        QrCode qrCode = new QrCode();
+        qrCode.setTicket(ticket);
 
-    verifyNoInteractions(ticketValidationRepository);
-    verifyNoInteractions(ticketRepository);
-}
+        when(qrCodeRepository.findByIdAndStatus(
+                qrCodeId, QrCodeStatusEnum.ACTIVE))
+                .thenReturn(Optional.of(qrCode));
 
-@Test
-void validateTicketByQrCode_RecordsQrScanMethod() {
+        when(ticketValidationRepository.save(any(TicketValidation.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-    // Arrange
-    UUID qrCodeId = UUID.randomUUID();
+        // Act
+        TicketValidation result = ticketValidationService.validateTicketByQrCode(qrCodeId);
 
-    Ticket ticket = new Ticket();
-    ticket.setValidations(new ArrayList<>());
+        // Assert
+        assertEquals(
+                TicketValidationMethod.QR_SCAN,
+                result.getValidationMethod());
+    }
 
-    QrCode qrCode = new QrCode();
-    qrCode.setTicket(ticket);
+    @Test
+    void validateTicketManually_RecordsManualMethod() {
 
-    when(qrCodeRepository.findByIdAndStatus(
-            qrCodeId, QrCodeStatusEnum.ACTIVE))
-            .thenReturn(Optional.of(qrCode));
+        // Arrange
+        UUID ticketId = UUID.randomUUID();
 
-    when(ticketValidationRepository.save(any(TicketValidation.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+        Ticket ticket = new Ticket();
+        ticket.setValidations(new ArrayList<>());
 
-    // Act
-    TicketValidation result =
-            ticketValidationService.validateTicketByQrCode(qrCodeId);
+        when(ticketRepository.findById(ticketId))
+                .thenReturn(Optional.of(ticket));
 
-    // Assert
-    assertEquals(
-            TicketValidationMethod.QR_SCAN,
-            result.getValidationMethod()
-    );
-}
-@Test
-void validateTicketManually_RecordsManualMethod() {
+        when(ticketValidationRepository.save(any(TicketValidation.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-    // Arrange
-    UUID ticketId = UUID.randomUUID();
+        // Act
+        TicketValidation result = ticketValidationService.validateTicketManually(ticketId);
 
-    Ticket ticket = new Ticket();
-    ticket.setValidations(new ArrayList<>());
+        // Assert
+        assertEquals(
+                TicketValidationMethod.MANUAL,
+                result.getValidationMethod());
 
-    when(ticketRepository.findById(ticketId))
-            .thenReturn(Optional.of(ticket));
+        assertEquals(TicketValidationStatusEnum.VALID, result.getStatus());
 
-    when(ticketValidationRepository.save(any(TicketValidation.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+        verify(ticketRepository).findById(ticketId);
+        verify(ticketValidationRepository).save(any(TicketValidation.class));
+        verifyNoInteractions(qrCodeRepository);
+    }
 
-    // Act
-    TicketValidation result =
-            ticketValidationService.validateTicketManually(ticketId);
+    @Test
+    void validateTicketManually_WhenTicketNotFound_ThrowsException() {
 
-    // Assert
-    assertEquals(
-            TicketValidationMethod.MANUAL,
-            result.getValidationMethod()
-    );
+        // Arrange
+        UUID ticketId = UUID.randomUUID();
 
-    assertEquals(TicketValidationStatusEnum.VALID, result.getStatus());
+        when(ticketRepository.findById(ticketId))
+                .thenReturn(Optional.empty());
 
-    verify(ticketRepository).findById(ticketId);
-    verify(ticketValidationRepository).save(any(TicketValidation.class));
-    verifyNoInteractions(qrCodeRepository);
-}
+        // Act & Assert
+        assertThrows(
+                TicketNotFoundException.class,
+                () -> ticketValidationService.validateTicketManually(ticketId));
 
-@Test
-void validateTicketManually_WhenTicketNotFound_ThrowsException() {
+        // Verify
+        verify(ticketRepository).findById(ticketId);
 
-    // Arrange
-    UUID ticketId = UUID.randomUUID();
-
-    when(ticketRepository.findById(ticketId))
-            .thenReturn(Optional.empty());
-
-    // Act & Assert
-    assertThrows(
-            TicketTypeNotFoundException.class,
-            () -> ticketValidationService.validateTicketManually(ticketId)
-    );
-
-    // Verify
-    verify(ticketRepository).findById(ticketId);
-
-    verifyNoInteractions(qrCodeRepository);
-    verifyNoInteractions(ticketValidationRepository);
-}
-
+        verifyNoInteractions(qrCodeRepository);
+        verifyNoInteractions(ticketValidationRepository);
+    }
 
 }

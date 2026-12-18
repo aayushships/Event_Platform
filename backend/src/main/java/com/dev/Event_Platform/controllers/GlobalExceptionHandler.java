@@ -15,8 +15,10 @@ import com.dev.Event_Platform.exceptions.EventNotFoundException;
 import com.dev.Event_Platform.exceptions.EventUpdateException;
 import com.dev.Event_Platform.exceptions.QrCodeGenerationException;
 import com.dev.Event_Platform.exceptions.QrCodeNotFoundException;
+import com.dev.Event_Platform.exceptions.TicketNotFoundException;
 import com.dev.Event_Platform.exceptions.TicketTypeNotFoundException;
 import com.dev.Event_Platform.exceptions.UserNotFoundException;
+import com.dev.Event_Platform.exceptions.TicketSoldOutException;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
@@ -29,9 +31,16 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorDto> handleQrCodeNotFoundException(QrCodeNotFoundException ex) {
     log.error("Caught QrCodeNotFoundException", ex);
     ErrorDto errorDto = new ErrorDto();
-    errorDto.setError("Ticekts are Sold out for this ticket");
+    errorDto.setError("Qr Code Not Found");
     return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
   }
+  @ExceptionHandler(TicketSoldOutException.class)
+public ResponseEntity<ErrorDto> handleTicketSoldOutException(TicketSoldOutException ex) {
+    log.warn("Caught TicketSoldOutException", ex);
+    ErrorDto errorDto = new ErrorDto();
+    errorDto.setError("Tickets are sold out");
+    return new ResponseEntity<>(errorDto, HttpStatus.CONFLICT);
+}
 
      @ExceptionHandler(QrCodeGenerationException.class)
   public ResponseEntity<ErrorDto> handleQrCodeGenerationException(QrCodeGenerationException ex) {
@@ -58,6 +67,13 @@ public class GlobalExceptionHandler {
         errorDto.setError("Ticket Not Found Exception");
         return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
 
+    }
+    @ExceptionHandler(TicketNotFoundException.class)
+    public ResponseEntity<ErrorDto> handleTicketNotFoundException(
+        TicketNotFoundException ex) {
+        ErrorDto errorDto = new ErrorDto();
+        errorDto.setError("Ticket not found");
+        return new ResponseEntity<>(errorDto, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(EventNotFoundException.class)
@@ -92,8 +108,8 @@ public class GlobalExceptionHandler {
         .map(fieldError->fieldError.getField()+": "+fieldError.getDefaultMessage())
         .orElse("Validation error occured");
 
-        errorDto.setError("An unkown error occurred");
-        return new ResponseEntity<>(errorDto,HttpStatus.INTERNAL_SERVER_ERROR);
+        errorDto.setError("Validation error occurred");
+        return new ResponseEntity<>(errorDto,HttpStatus.BAD_REQUEST);
 
     }
 

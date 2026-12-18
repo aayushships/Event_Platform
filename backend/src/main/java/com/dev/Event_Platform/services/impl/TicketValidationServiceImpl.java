@@ -15,6 +15,7 @@ import com.dev.Event_Platform.domain.entities.TicketValidation;
 import com.dev.Event_Platform.domain.entities.TicketValidationMethod;
 import com.dev.Event_Platform.domain.entities.TicketValidationStatusEnum;
 import com.dev.Event_Platform.exceptions.QrCodeNotFoundException;
+import com.dev.Event_Platform.exceptions.TicketNotFoundException;
 import com.dev.Event_Platform.exceptions.TicketTypeNotFoundException;
 import com.dev.Event_Platform.services.TicketValidationService;
 
@@ -65,7 +66,7 @@ public class TicketValidationServiceImpl implements TicketValidationService{
     @Override
   public TicketValidation validateTicketManually(UUID ticketId) {
     Ticket ticket = ticketRepository.findById(ticketId)
-        .orElseThrow(TicketTypeNotFoundException::new);
+        .orElseThrow(TicketNotFoundException::new);
     return validateTicket(ticket, TicketValidationMethod.MANUAL);
   }
 
