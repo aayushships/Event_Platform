@@ -9,14 +9,14 @@ import org.springframework.stereotype.Service;
 
 import com.dev.Event_Platform.domain.entities.Ticket;
 import com.dev.Event_Platform.repositories.TicketRepository;
-import com.dev.Event_Platform.services.TicektService;
+import com.dev.Event_Platform.services.TicketService;
 
 import lombok.RequiredArgsConstructor;
 
 
 @Service
 @RequiredArgsConstructor
-public class TiceketServiceImpl implements TicektService{
+public class TicketServiceImpl implements TicketService{
     private final TicketRepository ticketRepository;
 
     @Override
